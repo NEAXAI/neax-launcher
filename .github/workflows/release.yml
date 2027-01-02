@@ -1,0 +1,19 @@
+# phat_hanh.ps1 chép file này vào kho công khai (mục kho trong kho.json). Mỗi lần ra bản mới, GitHub tự đăng một mục Releases kèm launcher cho người dùng lần đầu và file .neaxban đã khoá
+name: Release
+on:
+  push:
+    tags: ['v*']
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          V: ${{ github.ref_name }}
+        run: |
+          git clone -q --depth 1 --branch "$V" "https://x:$GH_TOKEN@github.com/$GITHUB_REPOSITORY.git" kho && cd kho
+          so=$(ls ban | sed -n 's/_goi_.*//p' | sort -n | tail -1)
+          zip -q -0 -j "NEAX_cap_nhat_${V#v}.neaxban" moi_nhat.neax ban/"$so"_*.neax
+          gh release create "$V" NEAX_Launcher.exe "NEAX_cap_nhat_${V#v}.neaxban" --verify-tag --title "NEAX Launcher ${V#v}" --notes-file CO_GI_MOI.md
